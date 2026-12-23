@@ -14,8 +14,8 @@ course at Indiana University in fall 2026.
 | `src/http_server.c` | Answers one GET request with a file or a 404. |
 | `src/smtp_agent.c` | Sends an email file, fixing line endings and doubling leading dots. |
 | `src/sans_socket.c` | Opens TCP connections, and UDP ones with a three-way handshake. |
-| `src/sans_transport.c` | Numbers outgoing packets. Delivers incoming ones in order and acknowledges them. |
-| `src/sans_backend.c` | The Go-Back-N sender, on its own thread: a 20-packet window, cumulative acknowledgments and a 20 ms timeout. |
+| `src/sans_transport.c` | Wraps outgoing data in packets. Delivers incoming ones in order and acknowledges them. |
+| `src/sans_backend.c` | The Go-Back-N sender, on its own thread: packet numbering, a 20-packet window, cumulative acknowledgments and a 20 ms timeout. |
 | `src/sans_queue.c` | The ring buffer that holds packets until they're acknowledged. |
 
 ## Build and run
@@ -36,7 +36,8 @@ echo "GET README.md" | ./build/sans http client 127.0.0.1 8080
 ```
 
 `make test` includes a run that sends 500 packets through a relay that drops every
-fifth datagram, then checks that every packet arrives once and in order.
+fifth datagram after the handshake, then checks that every packet arrives once and
+in order.
 
 ## Known limits
 
@@ -48,9 +49,9 @@ fifth datagram, then checks that every packet arrives once and in order.
 
 ## Credit
 
-The course supplied the program's entry point (`src/sans.c`), the function
-declarations in `src/include/`, and the comments that describe the queue. I wrote
-the protocol code, and added the Makefile and tests here for this repo. The
+The course supplied the program's entry point (`src/sans.c`), the headers in
+`src/include/`, and starter comments in the queue and backend files. I wrote the
+protocol code, and added the Makefile and tests here for this repo. The
 course's own tests and assignment files aren't included.
 
 Released under the [MIT License](LICENSE).
